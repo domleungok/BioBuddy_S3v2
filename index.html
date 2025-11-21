@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HK BioBuddy - Notes & Quiz</title>
+    <style>
+        :root {
+            --primary-color: #2E7D32; /* Forest Green */
+            --secondary-color: #81C784;
+            --accent-color: #FFC107; /* Amber */
+            --text-dark: #333;
+            --bg-light: #f1f8f1;
+            --card-bg: #ffffff;
+            --wrong-color: #e53935;
+            --correct-color: #43A047;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header & Nav */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            background: #1b5e20;
+            padding: 10px;
+        }
+
+        nav button {
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 20px;
+            margin: 0 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        nav button:hover, nav button.active {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        main {
+            flex: 1;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* --- STUDY NOTES STYLES --- */
+        .notes-container {
+            display: none; /* Hidden by default */
+        }
+
+        .topic-card {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .topic-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .topic-header:hover {
+            background: #388E3C;
+        }
+
+        .topic-content {
+            padding: 20px;
+            display: none; /* Hidden until clicked */
+            line-height: 1.6;
+        }
+
+        .topic-content ul {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .topic-content strong {
+            color: var(--primary-color);
+        }
+
+        /* --- QUIZ STYLES --- */
+        .quiz-container {
+            display: none; /* Hidden by default */
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid var(--secondary-color);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-dark);
+        }
+
+        .option-btn:hover {
+            background: #e8f5e9;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color);
+            color: white;
+            border-color: var(--correct-color);
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-color);
+            color: white;
+            border-color: var(--wrong-color);
+            opacity: 0.7;
+        }
+
+        .action-btn {
+            margin-top: 25px;
+            padding: 12px 30px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: none; /* Hidden initially */
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .action-btn:hover {
+            background-color: #1b5e20;
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Results Screen */
+        .results-view {
+            display: none;
+            text-align: center;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🧬 HK BioBuddy</h1>
+    </header>
+
+    <nav>
+        <button id="btn-notes" class="active" onclick="switchTab('notes')">📖 Study Notes</button>
+        <button id="btn-quiz" onclick="switchTab('quiz')">❓ Quick Quiz</button>
+    </nav>
+
+    <main>
+        
+        <!-- === STUDY NOTES MODULE === -->
+        <div id="notes-module" class="notes-container" style="display: block;">
+            <h2 style="margin-bottom: 15px; text-align: center; color: var(--primary-color);">Revision Notes</h2>
+            
+            <div class="topic-card">
+                <div class="topic-header" onclick="toggleTopic(this)">1. Cells & Microscopes <span>▼</span></div>
+                <div class="topic-content">
+                    <ul>
+                        <li><strong>Nucleus:</strong> Controls cell activities, contains DNA.</li>
+                        <li><strong>Cell Membrane:</strong> Selectively permeable (controls what enters/exits).</li>
+                        <li><strong>Mitochondria:</strong> Site of respiration (releases energy).</li>
+                        <li><strong>Plant vs Animal:</strong> Plants have Cell Wall (cellulose), Chloroplasts, and Large Vacuole.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="topic-card">
+                <div class="topic-header" onclick="toggleTopic(this)">2. Movement of Substances <span>▼</span></div>
+                <div class="topic-content">
+                    <ul>
+                        <li><strong>Diffusion:</strong> High to Low concentration. No energy needed. (e.g., Oxygen in lungs).</li>
+                        <li><strong>Osmosis:</strong> Movement of WATER from high water potential to low through a selectively permeable membrane.</li>
+                        <li><strong>Active Transport:</strong> Low to High concentration. Requires Energy (ATP).</li>
+                        <li><strong>Turgid:</strong> Plant cell full of water. <strong>Plasmolysed:</strong> Plant cell losing water.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="topic-card">
+                <div class="topic-header" onclick="toggleTopic(this)">3. Food & Nutrition <span>▼</span></div>
+                <div class="topic-content">
+                    <ul>
+                        <li><strong>Carbohydrates:</strong> Primary energy source. Test: Iodine (Starch) -> Blue/Black.</li>
+                        <li><strong>Proteins:</strong> Growth & Repair. Test: Biuret -> Purple.</li>
+                        <li><strong>Lipids (Fats):</strong> Insulation & Energy store. Test: Ethanol -> Cloudy emulsion.</li>
+                        <li><strong>Vitamin C:</strong> Prevents Scurvy. <strong>Calcium:</strong> Bones/Teeth. <strong>Iron:</strong> Haemoglobin (prevents Anaemia).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="topic-card">
+                <div class="topic-header" onclick="toggleTopic(this)">4. Enzymes <span>▼</span></div>
+                <div class="topic-content">
+                    <ul>
+                        <li><strong>Definition:</strong> Biological catalysts (speed up reactions). Made of protein.</li>
+                        <li><strong>Lock & Key:</strong> Substrate fits into the Active Site specifically.</li>
+                        <li><strong>Denaturation:</strong> High temp or extreme pH changes shape of active site. Enzyme stops working.</li>
+                        <li><strong>Examples:</strong> Amylase (Starch), Protease (Protein), Lipase (Fats).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="topic-card">
+                <div class="topic-header" onclick="toggleTopic(this)">5. Photosynthesis & Respiration <span>▼</span></div>
+                <div class="topic-content">
+                    <ul>
+                        <li><strong>Photosynthesis:</strong> CO2 + Water -> Glucose + Oxygen. Needs Light & Chlorophyll.</li>
+                        <li><strong>Aerobic Respiration:</strong> Glucose + Oxygen -> CO2 + Water + Energy.</li>
+                        <li><strong>Anaerobic Respiration (Human):</strong> Glucose -> Lactic Acid (causes fatigue).</li>
+                        <li><strong>Anaerobic Respiration (Yeast):</strong> Glucose -> Ethanol + CO2 (Fermentation).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- === QUIZ MODULE === -->
+        <div id="quiz-module" class="quiz-container">
+            
+            <!-- Start Screen -->
+            <div id="start-screen" class="start-screen">
+                <h2>Ready to test yourself?</h2>
+                <p style="margin: 20px 0; color: #666;">
+                    The database contains 50 questions.<br>
+                    We will randomly select <strong>8 questions</strong> for this session.
+                </p>
+                <button class="action-btn" style="display: inline-block;" onclick="startQuiz()">Start Quiz</button>
+            </div>
+
+            <!-- Active Quiz -->
+            <div id="active-quiz" style="display: none;">
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+
+                <div class="quiz-card">
+                    <div class="stats-bar">
+                        <span id="question-count">Question 1/8</span>
+                        <span id="score-display">Score: 0</span>
+                    </div>
+
+                    <div class="question-text" id="question">Loading...</div>
+                    
+                    <div class="options-grid" id="options">
+                        <!-- Options injected by JS -->
+                    </div>
+
+                    <button class="action-btn" id="next-btn" onclick="nextQuestion()">Next Question ➜</button>
+                </div>
+            </div>
+
+            <!-- Results View -->
+            <div id="results-view" class="results-view quiz-card">
+                <h2>Session Complete!</h2>
+                <p>Here is how you performed on this random set:</p>
+                
+                <div class="score-circle" id="final-score-circle">
+                    0/8
+                </div>
+                
+                <p id="feedback-text">Keep practicing!</p>
+                
+                <div style="margin-top: 20px;">
+                    <button class="action-btn" style="display: inline-block; margin-right: 10px;" onclick="startQuiz()">New 8 Questions</button>
+                    <button class="action-btn" style="display: inline-block; background-color: #555;" onclick="switchTab('notes')">Review Notes</button>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        HK Secondary School Biology Revision Tool
+    </footer>
+
+    <script>
+        // --- 1. NAVIGATION LOGIC ---
+        function switchTab(tabName) {
+            // Update Buttons
+            document.getElementById('btn-notes').classList.remove('active');
+            document.getElementById('btn-quiz').classList.remove('active');
+            document.getElementById(`btn-${tabName}`).classList.add('active');
+
+            // Update Content
+            document.getElementById('notes-module').style.display = 'none';
+            document.getElementById('quiz-module').style.display = 'none';
+            document.getElementById(`${tabName}-module`).style.display = 'block';
+        }
+
+        // Accordion Logic for Notes
+        function toggleTopic(header) {
+            const content = header.nextElementSibling;
+            const arrow = header.querySelector('span');
+            
+            if (content.style.display === 'block') {
+                content.style.display = 'none';
+                arrow.innerText = '▼';
+            } else {
+                content.style.display = 'block';
+                arrow.innerText = '▲';
+            }
+        }
+
+        // --- 2. DATA: 50 QUESTION BANK ---
+        const fullQuestionBank = [
+            // CELLS
+            { q: "Which part of the cell controls all cell activities?", o: ["Cytoplasm", "Cell Membrane", "Nucleus", "Vacuole"], a: 2 },
+            { q: "Which structure is found in plant cells but NOT in animal cells?", o: ["Mitochondria", "Cell Wall", "Nucleus", "Cell Membrane"], a: 1 },
+            { q: "What is the function of the mitochondria?", o: ["Photosynthesis", "Protein Synthesis", "Release energy (Respiration)", "Store water"], a: 2 },
+            { q: "Which part of a plant cell contains chlorophyll?", o: ["Chloroplast", "Vacuole", "Cell Wall", "Nucleus"], a: 0 },
+            { q: "What is the jelly-like substance where chemical reactions occur?", o: ["Cell Wall", "Cytoplasm", "Membrane", "Vacuole"], a: 1 },
+            { q: "The cell membrane is described as:", o: ["Fully permeable", "Impermeable", "Selectively permeable", "Hard and rigid"], a: 2 },
+            { q: "Which cell type lacks a nucleus to carry more oxygen?", o: ["White blood cell", "Red blood cell", "Nerve cell", "Muscle cell"], a: 1 },
+            { q: "What is the main component of the plant cell wall?", o: ["Starch", "Protein", "Cellulose", "Lipid"], a: 2 },
+            
+            // MOVEMENT
+            { q: "Movement of particles from high to low concentration is called:", o: ["Osmosis", "Diffusion", "Active Transport", "Phagocytosis"], a: 1 },
+            { q: "Osmosis is the movement of which molecules?", o: ["Sugar", "Salt", "Water", "Protein"], a: 2 },
+            { q: "Active transport requires energy to move substances:", o: ["Down concentration gradient", "Against concentration gradient", "Through the air", "Into the nucleus"], a: 1 },
+            { q: "If a red blood cell is placed in pure water, it will:", o: ["Shrink", "Stay the same", "Burst", "Become turgid"], a: 2 },
+            { q: "If a plant cell is placed in concentrated sugar solution, it becomes:", o: ["Turgid", "Plasmolysed (Flaccid)", "Burst", "Active"], a: 1 },
+            { q: "Which process explains how oxygen enters the blood in the lungs?", o: ["Osmosis", "Active Transport", "Diffusion", "Digestion"], a: 2 },
+            { q: "What happens to a plant cell in pure water?", o: ["It bursts", "It becomes turgid", "It shrinks", "It dies"], a: 1 },
+
+            // NUTRITION
+            { q: "Which food substance is the primary source of energy?", o: ["Proteins", "Vitamins", "Carbohydrates", "Water"], a: 2 },
+            { q: "Proteins are essential for:", o: ["Quick energy", "Growth and repair", "Insulation", "Preventing scurvy"], a: 1 },
+            { q: "Which reagent is used to test for Starch?", o: ["Benedict's Solution", "Biuret Solution", "Iodine Solution", "Ethanol"], a: 2 },
+            { q: "A positive test for Starch turns:", o: ["Brick Red", "Blue-Black", "Purple", "Cloudy White"], a: 1 },
+            { q: "Benedict's test requires heating to test for:", o: ["Protein", "Reducing Sugars", "Fats", "Vitamin C"], a: 1 },
+            { q: "A deficiency in Vitamin C causes:", o: ["Rickets", "Anaemia", "Scurvy", "Night blindness"], a: 2 },
+            { q: "Calcium is needed for:", o: ["Strong bones and teeth", "Healthy gums", "Making blood", "Vision"], a: 0 },
+            { q: "Which nutrient provides thermal insulation under the skin?", o: ["Carbohydrates", "Lipids (Fats)", "Proteins", "Minerals"], a: 1 },
+            { q: "Anaemia is caused by a lack of:", o: ["Calcium", "Iron", "Vitamin D", "Fibre"], a: 1 },
+            { q: "Dietary fibre helps to:", o: ["Provide energy", "Prevent constipation", "Build muscle", "Improve vision"], a: 1 },
+
+            // ENZYMES
+            { q: "Enzymes are biological:", o: ["Cells", "Catalysts", "Sugars", "Fats"], a: 1 },
+            { q: "Enzymes are made of:", o: ["Starch", "Proteins", "Lipids", "DNA"], a: 1 },
+            { q: "The molecule an enzyme acts on is called the:", o: ["Product", "Active site", "Substrate", "Catalyst"], a: 2 },
+            { q: "What happens to enzymes at very high temperatures?", o: ["They work faster", "They are denatured", "They sleep", "They multiply"], a: 1 },
+            { q: "Amylase breaks down Starch into:", o: ["Amino acids", "Maltose", "Fatty acids", "Glycerol"], a: 1 },
+            { q: "Which theory explains enzyme action?", o: ["Push and Pull", "Lock and Key", "Mix and Match", "Hot and Cold"], a: 1 },
+            { q: "Protease enzymes break down:", o: ["Fats", "Carbohydrates", "Proteins", "Vitamins"], a: 2 },
+
+            // PHOTOSYNTHESIS & PLANTS
+            { q: "The raw materials for photosynthesis are:", o: ["Oxygen + Glucose", "Carbon Dioxide + Water", "Starch + Oxygen", "Nitrogen + Water"], a: 1 },
+            { q: "What gas is released during photosynthesis?", o: ["Carbon Dioxide", "Nitrogen", "Oxygen", "Hydrogen"], a: 2 },
+            { q: "Plants store glucose as:", o: ["Fat", "Protein", "Starch", "Glycogen"], a: 2 },
+            { q: "Magnesium is needed in plants to make:", o: ["Cell walls", "Chlorophyll", "Roots", "Flowers"], a: 1 },
+            { q: "Water is transported in plants via the:", o: ["Phloem", "Xylem", "Cortex", "Epidermis"], a: 1 },
+            { q: "Food (sugars) is transported in plants via the:", o: ["Phloem", "Xylem", "Roots", "Stomata"], a: 0 },
+            { q: "Tiny pores on leaves for gas exchange are called:", o: ["Villi", "Alveoli", "Stomata", "Chloroplasts"], a: 2 },
+            { q: "To test a leaf for starch, we boil it in alcohol to:", o: ["Kill the cell", "Remove chlorophyll", "Soften the leaf", "Add starch"], a: 1 },
+
+            // RESPIRATION
+            { q: "Aerobic respiration requires:", o: ["Carbon Dioxide", "Nitrogen", "Oxygen", "Light"], a: 2 },
+            { q: "The word equation for aerobic respiration is:", o: ["Glucose + Oxygen -> CO2 + Water", "CO2 + Water -> Glucose + Oxygen", "Glucose -> Lactic Acid", "Protein -> Amino Acids"], a: 0 },
+            { q: "Anaerobic respiration in muscles produces:", o: ["Alcohol", "Lactic Acid", "Glucose", "Starch"], a: 1 },
+            { q: "Yeast performs anaerobic respiration to produce:", o: ["Lactic Acid", "Alcohol (Ethanol) + CO2", "Oxygen", "Sugar"], a: 1 },
+            { q: "Lime water turns milky in the presence of:", o: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], a: 2 },
+
+            // HUMANS & GENERAL
+            { q: "Which blood vessel carries blood AWAY from the heart?", o: ["Vein", "Artery", "Capillary", "Villi"], a: 1 },
+            { q: "Which blood vessel has valves to prevent backflow?", o: ["Artery", "Vein", "Capillary", "Aorta"], a: 1 },
+            { q: "Where does absorption of food take place?", o: ["Stomach", "Large Intestine", "Small Intestine", "Liver"], a: 2 },
+            { q: "The finger-like projections in the small intestine are:", o: ["Cilia", "Villi", "Flagella", "Hairs"], a: 1 },
+            { q: "Bile is produced by the:", o: ["Stomach", "Pancreas", "Liver", "Gall bladder"], a: 2 }
+        ];
+
+        // --- 3. QUIZ LOGIC ---
+        let currentQuizQuestions = []; // Will hold the 8 random questions
+        let currentQIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+        const QUESTIONS_PER_SESSION = 8;
+
+        // Helper: Shuffle Array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startQuiz() {
+            // 1. Shuffle full bank and take first 8
+            const shuffledBank = shuffleArray([...fullQuestionBank]);
+            currentQuizQuestions = shuffledBank.slice(0, QUESTIONS_PER_SESSION);
+            
+            // 2. Reset State
+            currentQIndex = 0;
+            score = 0;
+            isAnswered = false;
+
+            // 3. UI Updates
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('results-view').style.display = 'none';
+            document.getElementById('active-quiz').style.display = 'block';
+            document.getElementById('score-display').innerText = `Score: 0`;
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            const qData = currentQuizQuestions[currentQIndex];
+            
+            // Update Text
+            document.getElementById('question-count').innerText = `Question ${currentQIndex + 1}/${QUESTIONS_PER_SESSION}`;
+            document.getElementById('question').innerText = qData.q;
+            
+            // Update Progress Bar
+            const progressPct = ((currentQIndex) / QUESTIONS_PER_SESSION) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPct}%`;
+
+            // Hide Next Button
+            document.getElementById('next-btn').style.display = 'none';
+
+            // Generate Options
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+
+            qData.o.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = optText;
+                btn.onclick = () => handleAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIndex, btnElement) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const correctIndex = currentQuizQuestions[currentQIndex].a;
+            const allButtons = document.querySelectorAll('.option-btn');
+
+            if (selectedIndex === correctIndex) {
+                btnElement.classList.add('correct');
+                score++;
+                document.getElementById('score-display').innerText = `Score: ${score}`;
+            } else {
+                btnElement.classList.add('wrong');
+                allButtons[correctIndex].classList.add('correct');
+            }
+
+            document.getElementById('next-btn').style.display = 'inline-block';
+            
+            // Update progress bar to show completion of this question
+            const progressPct = ((currentQIndex + 1) / QUESTIONS_PER_SESSION) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPct}%`;
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if (currentQIndex < QUESTIONS_PER_SESSION) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('active-quiz').style.display = 'none';
+            document.getElementById('results-view').style.display = 'block';
+            
+            document.getElementById('final-score-circle').innerText = `${score}/${QUESTIONS_PER_SESSION}`;
+            
+            const percentage = (score / QUESTIONS_PER_SESSION) * 100;
+            let feedback = "";
+            if (percentage >= 85) feedback = "Excellent! You nailed this set! 🏆";
+            else if (percentage >= 60) feedback = "Good job! A solid pass. 👍";
+            else feedback = "Review the notes and try a new set! 📚";
+            
+            document.getElementById('feedback-text').innerText = feedback;
+        }
+    </script>
+</body>
+</html>
